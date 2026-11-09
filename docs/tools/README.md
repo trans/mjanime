@@ -11,6 +11,7 @@ Most image commands need `RUNWARE_API_KEY` (read from the environment — source
 | `mj prop <name\|dir> [--rekey]` | Rough template → Nano render on solid bg → keyed transparent prop | yes (not `--rekey`) | [prop](prop.md) |
 | `mj pixelize <dir> [--rekey]` | AI pixel-art restyle (8/16-bit), optional transparency + snap | yes (not `--rekey`) | [pixelize](pixelize.md) |
 | `mj matte <image> […]` | Background removal, 3 tiers (procedural / IS-Net / Runware) | tier 3 only | [matte](matte.md) |
+| `mj upscale <image> [2\|4] [out.png]` | Enlarge exactly 2x or 4x with Real-ESRGAN, nothing redrawn, transparency kept | yes | [upscale](upscale.md) |
 | `mj strip <dir> [out.png]` | Row of images → one long seamless panorama | yes | [strip](strip.md) |
 | `mj base <dir> [strength]` | Template → plain structural master (Stage 1) | yes | [base & decorate](base-and-decorate.md) |
 | `mj decorate <dir>` | Redraw a master decorated in a style/theme (Stage 2) | yes | [base & decorate](base-and-decorate.md) |

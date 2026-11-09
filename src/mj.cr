@@ -534,6 +534,80 @@ when "matte"
     STDERR.puts "[matte] seed bg=#{res.bg} removed #{(res.removed * 100).round(1)}% " \
                 "(local=#{local_tol} global=#{global_tol} feather=#{feather}) -> #{out_path}"
   end
+when "upscale"
+  # mj upscale <image> [2|4] [out.png] [--model AIR] — enlarge with Runware's Real-ESRGAN, nothing
+  # redrawn, exactly 2x (the default) or 4x, edge to edge. Writes <image>-x<N>.png unless told where;
+  # never overwrites. docs/tools/upscale.md.
+  usage = "Usage: mj upscale <image> [2|4] [out.png] [--model AIR]"
+  input = ARGV[1]?
+  unless input && File.file?(input)
+    STDERR.puts usage
+    exit 1
+  end
+  factor = 2
+  model = MJ::Upscale::DEFAULT_MODEL
+  out_arg : String? = nil
+  i = 2
+  while i < ARGV.size
+    a = ARGV[i]
+    if a == "--model" && (m = ARGV[i + 1]?)
+      model = m
+      i += 1
+    elsif a.starts_with?("-")
+      STDERR.puts usage
+      exit 1
+    elsif n = a.to_i?
+      factor = n
+    else
+      out_arg = a
+    end
+    i += 1
+  end
+  out_path = out_arg || "#{input.sub(/\.[^.\/]+\z/, "")}-x#{factor}.png"
+  unless out_path.downcase.ends_with?(".png")
+    STDERR.puts "#{out_path}: mj upscale writes a PNG, so name it .png."
+    exit 1
+  end
+  if File.exists?(out_path)
+    STDERR.puts "#{out_path} exists; give another out.png (mj upscale never overwrites)."
+    exit 1
+  end
+
+  canvas =
+    if File.extname(input).downcase == ".png"
+      MJ::CanvasUtil.from_png_file(input)
+    elsif MJ::Webp.available? # any other format: to a temp PNG by ImageMagick
+      tmp = File.tempfile("mj-upscale", ".png")
+      MJ::Webp.encode(input, tmp.path)
+      c = MJ::CanvasUtil.from_png_file(tmp.path)
+      tmp.delete
+      c
+    else
+      STDERR.puts "A non-PNG picture needs ImageMagick (magick/convert) on PATH."
+      exit 1
+    end
+  if why = MJ::Upscale.problem(canvas.width, canvas.height, factor)
+    STDERR.puts "[upscale] #{why}"
+    exit 1
+  end
+
+  MJ::Config.load!
+  if MJ::Config.runware_api_key.empty?
+    STDERR.puts "mj upscale needs RUNWARE_API_KEY."
+    exit 1
+  end
+  result = MJ::Upscale.enlarge(MJ::RunwareClient.new(MJ::Config.runware_api_key), canvas, factor, model)
+  if image = result.image
+    MJ::CanvasUtil.write_png_file(image, out_path)
+    STDERR.puts "[upscale] #{canvas.width}x#{canvas.height} -> #{image.width}x#{image.height} -> #{out_path}"
+  else
+    raw = out_path.sub(/\.png\z/i, "") + "-raw.png"
+    raw = out_path.sub(/\.png\z/i, "") + "-raw-#{Time.utc.to_unix}.png" if File.exists?(raw)
+    File.write(raw, result.raw)
+    STDERR.puts "[upscale] came back #{result.got[0]}x#{result.got[1]}, not the #{result.expected[0]}x" \
+                "#{result.expected[1]} expected, so the padding can't be cut off. Kept as it came: #{raw}"
+    exit 1
+  end
 when "spend"
   # mj spend [--today|--days N|--all] [--json] — report the API cost ledger.
   # Read-only: no Config.load! (nothing here needs a key or a project).
@@ -564,6 +638,6 @@ when "spend"
 when "version", "--version", "-v"
   puts "mj #{MJ::VERSION}"
 else
-  STDERR.puts "Usage: mj [init|serve|strip|base|prop|pixelize|decorate|cyclorama|sfx|listen|dungeon|matte|webp|backdrop|spend|bus|version]"
+  STDERR.puts "Usage: mj [init|serve|strip|base|prop|pixelize|decorate|cyclorama|sfx|listen|dungeon|matte|upscale|webp|backdrop|spend|bus|version]"
   exit 1
 end

@@ -280,6 +280,34 @@ module MJ
       end
     end
 
+    # Enlarge a picture with Runware's upscale task: a model that adds detail as it enlarges, rather
+    # than redrawing. Real-ESRGAN (`runware:504@1`) takes a factor of 2 or 4. `width`/`height` are
+    # only for the spend ledger (the size that comes back). Runware trims what it's given to a
+    # multiple of 32 and caps what it returns at 4096 a side: MJ::Upscale works round both.
+    def upscale(image_bytes : Bytes, factor : Int32, model : String = "runware:504@1",
+                width : Int32? = nil, height : Int32? = nil) : GenerationResult
+      task_uuid = UUID.random.to_s
+      STDERR.puts "[runware] Upscale x#{factor}: model=#{model}"
+      input_uuid = upload_image_bytes(image_bytes)
+      body = JSON.build do |json|
+        json.array do
+          json.object do
+            json.field "taskType", "upscale"
+            json.field "taskUUID", task_uuid
+            json.field "model", model
+            json.field "upscaleFactor", factor
+            json.field "inputs" do
+              json.object { json.field "image", input_uuid }
+            end
+            json.field "outputType", "URL"
+            json.field "outputFormat", "PNG"
+            json.field "includeCost", true
+          end
+        end
+      end
+      post_inference(body, task_uuid, "upscale", model, width, height)
+    end
+
     # Background removal via Runware's imageBackgroundRemoval task (Tier 3 matting — GPU-backed,
     # heavier models than the local CPU tier). Uploads the image, runs the remover, downloads the
     # transparent PNG. `model` is an optional AIR id for a specific remover (nil = Runware default);
