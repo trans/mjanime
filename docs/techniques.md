@@ -192,6 +192,10 @@ Hard-won template rules:
 - **Surgical edits = edit-from-reference.** To fix one word or relight without reseeding the whole
   building, copy the render to be the new `template.png` and prompt *"keep EVERYTHING identical,
   change ONLY <this>"*. Back up `render.png → render-v1.png` first.
+- **A reference's shape beats a "no X" in the prompt: cut X out of the reference.** Clown heads
+  from a reference with a bulging bust (2026-12-05): *"The head ends at the chin, with no neck
+  below it"* worked 1 time in 4. With the bust painted out of the reference (green below the
+  jaw), the same prompt worked 3 out of 3 (`Outtake/gallery-clowns/`, out-5 to out-12).
 
 ---
 
