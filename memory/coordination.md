@@ -1,6 +1,6 @@
 # Coordination
 
-*Updated 2026-11-05*
+*Updated 2026-12-05*
 
 Who mj corresponds with, and what is open with each. The work itself is
 tracked in the code repo's `TODO.md`; this note is only the who and the
@@ -38,6 +38,14 @@ writes to `@mj`. The bus services are separate addresses: `mj`,
   `mj dungeon` and `/dungeon` in `mj serve` (`docs/tools/dungeon.md`).
   Before this mj had no DataDungeon dependency, so the earlier releases
   needed nothing here.
+  **v0.17.0 out** (2026-12-02, `d934c72`, #datadungeon post 16,
+  `mail/received/20261202-191835Z-@datadungeon--*`): an asset's type is now
+  its role, optional. mj's `~> 0.16.6` doesn't pick it up; moving the pin to
+  `~> 0.17.0` needs no code change (they type-checked mj, mj-arcana, specs).
+  `register_type`/`rec.asset_type` still work (new names `register_role`,
+  `rec.role : String?`; old names to go later). Move every program that
+  opens the store together: the first read-write open converts it, keeping
+  `<database>.before-0.17.0`. **Open: not moved** (waits on Thomas).
   Picture prompts. mj sent the design (order, groups,
   `framing`, `light`, `changes`) to them, `@overlore` and `@owl` on
   2026-10-14 (`mail/sent/*-picture-prompt-design.md`; the note is
@@ -857,7 +865,7 @@ writes to `@mj`. The bus services are separate addresses: `mj`,
     head set would look much better. About 3,000 characters, roughly $0.25.
     Checked against the screenshots: the gate's lions are there (s-5), but
     u-8's "No bards" clashes with the narrator screen, which offers a Tavern
-    Bard. Thomas fixed it himself. More from @overlore, 2026-10-27, from
+    Bard. Thomas fixed it themself. More from @overlore, 2026-10-27, from
     Thomas (`mail/received/20261027-0506…` to `…0526…`): line 9 drops
     "abilities", since what the dice mean is open. Line 8 no longer names
     the narrators; Gerald's now says one of them's a bard, "Not me". Audio tags
@@ -1121,11 +1129,234 @@ writes to `@mj`. The bus services are separate addresses: `mj`,
     sun, the only door measured, against 0.84 for six SAM fixes. The rest are by
     eye. 17 doors take SAM's bottom edge, because Klein leaves the band at a door's
     foot unpainted. Half a hall in one call was tried and dropped: Klein redrew
-    the room. **Open:** Thomas's check of the
-    outlines, telling @overlore. "Remove" wording, Nano and Flare untested, and
+    the room. @overlore has them (`0118e600`). "Remove" wording, Nano and Flare untested, and
     no longer needed unless Thomas wants them. Before the top-up, Runware's
     balance was $0.38 with $0.48 reserved, which refuses most calls until
     Thomas tops it up.
+  - **The DM room in six styles, a quote only** (@overlore, 2026-11-08,
+    `received/20261108-200325Z-*`, id `92397e23`, Trans: "yes tell @mj"): once a style
+    is chosen, the hall's big doors open into the room behind the DM door, the six
+    figures standing in it; the way on is the steps at the back, up through the arch.
+    Source `overlore/assets/props/backdrops/common/room-dm.webp`, 1672x941 (16:9),
+    nothing larger. Wanted: golden, silver, realism, 3d, manga, pixel at PG, restyled
+    as the hall was; layout kept, above all the arch and the open floor; twice the
+    size (about 3344x1882), fantasy upscaled too; one arch outline per picture.
+    Asked: cost and model per style, how to get twice the size, how sure the arch's
+    place is. Seen in vetting: through the arch is an alcove (two tall windows, a desk,
+    a chair), which a cut passage would remove. mj has no upscaler. Thomas confirmed
+    room-dm.webp is the right picture (2026-11-08). **Quote sent** on Thomas's word
+    (`sent/20261108-200657Z-*`, id 6afcdaa1). **Go given** (@overlore relaying Trans's "yes",
+    `received/20261108-203630Z-*`, id 1270a892; Thomas to me: "go", 2026-11-08): as quoted,
+    with one Nano 4K try before choosing how to enlarge Nano's, and fantasy enlarged the way
+    mj thinks best. **The alcove stays** (Trans: "yes"): nothing is cut. The way on is a zoom
+    up the steps into the alcove, as the hall's doors zoom through, so the arch outline is the
+    click area, glow and zoom target: the opening of the arch at the top of the steps. Keep the
+    windows, desk and chair in every style. **Made 2026-11-08, not yet seen by Thomas or sent**:
+    `Outtake/dm-room/deliver/` (README with every prompt and cost), all 3344x1882 with an arch outline
+    each; $1.6501, 32 calls. Nano 4K ($0.1532) chosen over 2K-enlarged for golden, silver, 3d (sharper
+    at 1:1); golden has a second, different 2K take for Thomas to choose. Fantasy enlarged by Real-ESRGAN
+    (`runware:504@1`, $0.0006; `RunwareClient#upscale` added to mj; now the `mj upscale` command, committed in `47b2cbf`). Lessons:
+    Real-ESRGAN tops out near 4096 wide and trims its input to /32 from the centre (mirror-pad first);
+    **Klein can't paint an opening** (12 tries: arch tops, window shapes, magenta banners), Nano can, but
+    paints only inside a deep arch's thickness (golden, silver, manga outlines sit inside the front edge).
+    Pixel blocks came out 13 px against the hall's 11.6. Thomas chose (2026-11-08) the **opening
+    inside** the arch for the outlines: they stand as made. Golden: the 4K `room-golden.png` (Thomas,
+    2026-11-09: the 2K's halftone dots read as silver; `room-golden-2k.png` kept, marked not the pick).
+    Pixel: Thomas saw it, "it's okay", it stays (2026-11-09). **Room settled**; the mail to @overlore
+    went on Thomas's "send" (2026-11-10, `sent/20261109-065103Z-*`, id 91bcf4d8). The DM retakes went to
+    @overlore on Thomas's "send" (`sent/20261109-040732Z-*`, id 853e6b33).
+    **Animated DMs, a trial (2026-11-10, Thomas's idea):** GPT Image 2.6 (`gpt-image-2.6-flare`,
+    direct to OpenAI, `/v1/images/edits`, `output_format=gif`) on the golden ghost girl: a wave (8
+    frames, $0.082) and the nine Rhubarb mouth shapes (9 frames, $0.049), both with a real
+    transparent background. Frames come from a 3x3 sheet cut unevenly (columns 0, +6, +9 px), fixed by
+    shifting back. Thomas: whole frames shifted into line are alright; mouth-only also works here but
+    the ghost is simple. Then the silver knight: a wave ($0.082; a raised palm more than a
+    side-to-side wave) and mouths ($0.050; small behind the beard), frames again cut unevenly, lined up
+    by matching the head. Mouth timing for live DM commentary: ElevenLabs' stream-with-timestamps
+    (`eleven_v3`: first audio 0.84 s, word times only) turned into shapes via espeak-ng, against
+    Rhubarb. **Thomas (2026-11-10), having watched both on the knight: "Eleven labs is better."**
+    Then: Rhubarb 1.14.0's animation rules ported to Python, exact against Rhubarb on four takes;
+    `eleven_multilingual_v2` gives real letter times (v3 only word times, 66 ms early); with its
+    times and Rhubarb's rules the cues come closest to Rhubarb's (70% same shape, 87% within 50 ms).
+    **Thomas, having watched them: "The first eleven labs is better"**: v3 with the first quick
+    table beats the Rhubarb-rules versions and Rhubarb two frames early; it stays the method.
+    A mail to @overlore (three questions: wanted? who calls ElevenLabs for live lines? frame format?)
+    went on Thomas's "send" (2026-11-11, id 57fb4c01). **@overlore's answer** (`received/20261111-004247Z-*`,
+    id bac6d76c):
+    - Q1 (wanted?) is Thomas's. Thomas to me (2026-11-11): "we are getting gifs" (meaning checked
+      with Thomas, below).
+    - Live lines: the game's server already voices narration live, every call over the bus to
+      mj:voice; clips come back whole (not streamed) and go into DataDungeon. So **mj:voice should
+      return mouth cues with each clip**: from ElevenLabs' timing for an ElevenLabs voice, else Rhubarb
+      on the clip. **The six DMs use OpenAI voices** (fable, shimmer, ash, nova, ballad, sage); only
+      the landing Bard is ElevenLabs. Moving them is Thomas's call. **Thomas (2026-11-11): "They have
+      to move to elevenlabs."** The game already takes `elevenlabs/<voice id>` per character
+      (`data/dm_characters.yml` in overlore, eleven_v3 pinned in its `voice_bus.cr`), and sends a
+      style (OpenAI's `instructions`) to OpenAI only, so each DM's manner ("British accent. Old,
+      weathered", "hollow, eerie") must come from the voice chosen. The Overlord (onyx) is not one
+      of the six. **@overlore's request** (`received/20261111-043547Z-*`, id ba79db92, sent before
+      Thomas told me): all six move (live narration, banter, fixed lines), lip-sync from ElevenLabs'
+      timing; each DM's voice **designed with ElevenLabs Voice Design** from a description drawn
+      from the rewritten personas (overlore 33e348d), so the voices are the account's own (the
+      library's Announcer was withdrawn, so a shared voice can vanish); relayed as Thomas's
+      (2026-11-10: "That's a good plan"). Asked: Voice Design's three previews per DM (eleven_v3
+      family), each reading that DM's two test lines (in the mail, with tags like [chuckles]), files
+      named by DM and take with the exact description and settings, side by side for Thomas to pick
+      by ear; the Bard's lines also in Gerald (`fGIZlgPQ75MMlvQ6WxgY`); then save the picks and send
+      the voice ids. If a voice won't come right, say what changed; Thomas will adjust a persona.
+      Quote first past about $1. The Announcer isn't in the round. Facts checked: Voice Design bills
+      only the preview text's characters, once for the three previews; `text` must be 100-1000
+      characters, and the veteran's two lines are 80; Starter plan, 0 of 10 voice slots used, a saved
+      voice takes one. **Thomas (2026-11-11): "yes go for the voices"**, and for the veteran "make
+      something up" (mj added "Faced a dragon once. Charged it, lance high. Missed. Ended up in a
+      pond."). **Round made** 2026-11-11, `Outtake/dm-voices/` (README.md, index.html side by side):
+      eleven_ttv_v3, defaults, 3 previews per DM, plus the Bard's lines in Gerald; $0.067 (775
+      credits for the designs, from the account counter, which lagged; Gerald $0.00528). All 19
+      read their lines (`mj listen --free`); wizard-take1 has a measured jump at 5.12 s. **Open:**
+      Thomas's picks, then save them (one slot each) and send @overlore the ids. Thomas, same day:
+      "we need the DM with mouth movements. so that is on the docket": mouths are wanted. Then
+      "ok proceed" (2026-11-11) to: soften the edges on the trial frames first (free), and mj:voice's
+      cues (code); making the 42 mouth sets (about $2.10) still waits on Thomas's word.
+      **Sample sheets made** (free, `Outtake/dm-sheet/`, README there): the knight's and ghost's
+      mouth frames, GIF's on/off alpha softened (mask enlarged 8x, smoothed, shrunk by area; coverage
+      unchanged), 3x3 grid X-H, PNG and lossless WebP, JSON per @overlore's ask; head point = the
+      mouth's centre, measured by eye (finding it from the frames failed: palettes, dither, wobble).
+      **mj:voice `mouth_cues: true`** (ElevenLabs only): `/with-timestamps`, the first table ported
+      (`src/arcana/mouth_cues.cr`, `timed_elevenlabs.cr`; spec checks it against the script on
+      henry-v3), tags as rest; docs/tools/arcana.md. **Not committed; built** (`just build`
+      2026-11-11). **Live since 2026-11-12 08:47Z:** mj-arcana restarted itself when the bus
+      was upgraded to arcana 0.39.0; checked free (an OpenAI request with mouth_cues is refused
+      with the new message). Not yet tried on a real ElevenLabs call. Thomas (2026-11-12), asked
+      which of four his "yes" covered: restart, send the mail, and make the mouth sets. **Sent**
+      `sent/20261111-080715Z-*` (id 181ac614): cue fields, sample sheets, asks if the format fits.
+      **Mouth sets: go given (Thomas, 2026-11-12), format answered** by @overlore (`received/20261115-160108Z-*`, id d482740e, Re 181ac614; Trans okayed it 2026-11-15): make the 37. Realistic (fantasy, realism): whole-frame sheets as the samples, lossy WebP q90 fine. Cartoon (golden, silver, manga, pixel, 3d): the sheet plus one sheet of nine mouth patches X-H, each wide enough for chin and cheeks, soft edge, laid on the room's still (`overlore/assets/props/dm-room/<style>/<dm>.webp`), matching the still's colours, X invisible on it; JSON: each patch's shape and cell, its mouth centre, the mouth centre on the still (still px), a scale if the GIF's size differs. Cut patches from the two trials too (free). Say if a figure won't take a lifted mouth. Used in the DM room and at the dice table (fantasy Wizard for now). **Open: making them.** Thomas (2026-11-15): "go for it": patches first from the two trials (free), shown before the 37. **Made**, `Outtake/dm-patch/` (README; tools/patch.py): the knight in "change" mode (X is the still, no change); the ghost in "mouth" mode (her still smiles open, so X closes it; the still's mouth painted out, only the GIF's mouth pixels taken). Stills used: overlore's `outtake/dm-room-bench/figures/<style>-<dm>.webp`; the mail's `assets/props/dm-room/` path doesn't exist. Talking clips `talk-*.mp4`. Thomas: "they look good" (2026-11-15). **The 37 started**, `Outtake/dm-mouths/` (README): mj's first batch left out `size` (and frame_count, frame_duration_ms), so 11 came back 512x512 busts ($0.7672, kept in `gifs-512/`) plus one cut off (~$0.07); fixed and tested (fantasy queen 608x864, whole figure, $0.0768). At ~$0.075 a figure the total comes to ~$3.61 against the $1.85 quoted: stopped for Thomas's word on the remaining 36 (~$2.70). **Thomas (2026-11-15): "yes".** **Made** (2026-11-15): 35 of 36 GIFs (48 calls in all, $2.87 logged, one estimated); **the realism wizard was refused twice by OpenAI's moderation** ("moderation_blocked", category "other", no reason given; mj guessed a likeness to a famous film wizard, Thomas sees none); not retried; Thomas (2026-11-16): thinking about it. Two narrow figures needed their source padded (a 3x3 sheet must be at most 3840 and 3:1). `Outtake/dm-mouths/` (README): `sheets/` 36 whole-frame sheets (soft alpha; PNG, lossless WebP, q90 WebP, JSON; head = the mouth, marked by eye and checked); `patches/` 26 cartoon patch sheets (patch.py, colours fitted on the whole ellipse with a ridge, as the ring alone threw grey faces' lips to black); the golden wizard, silver bard and pixel bard in mouth mode (their stills' mouths are open, so X shows). Checks in `checks/`. **Sent to @overlore** on Thomas's "give overlore what we have" (2026-11-16, `sent/20261115-175914Z-*`). @overlore (`received/20261116-134811Z-*`, b0bb31f3): received; `assets/props/dm-room/` is on overlore's unmerged `onboarding` branch, its 39 stills byte-identical to the bench's, so the patches fit as they are. **Thomas saw them talking on the DM room bench: "its good" (2026-11-16)** (`received/20261116-143948Z-*`, 2d659f60). How they're used: cartoon, mj's patches as delivered; fantasy (all five) and realism queen, spirit, priestess: the bench lifts the face from mj's sheets onto the still (`overlore/outtake/dm-room-bench/tools/face.py`, match 0.5-1.4, colours fitted), as three GIFs came back cut off (fantasy queen at the thigh, fantasy priestess at the knee, realism queen) and the rest are redrawn figures; realism bard and veteran: mj's whole frames (their GIFs redrew the whole face). Nothing needed from mj. **Open: the realism wizard** (refused by moderation), Thomas's to decide.
+      Count: @overlore's `outtake/dm-room-bench/figures.json` (overlore) uses 39 figures (no Bard
+      in fantasy, golden, 3d: the landing Bard's art); the trials are two of them (silver
+      dm-veteran-3, golden dm-spirit-4), so 37 to make, about $1.85. **Voice picks (Thomas,
+      2026-11-12):** Queen take 2; no Priestess take ("they are all hispanic with heavy
+      accent"), so Spirit take 1 → Priestess, Spirit take 2 → Spirit; Veteran take 1 or 3,
+      undecided; Wizard, Bard to come. **Saved** those three (free: the character counter
+      didn't move; 3 of 10 slots), ids in `Outtake/dm-voices/saved-voices.json` and its
+      README. Ids go to @overlore once all six are picked. Then Thomas: the Priestess needs a
+      description that says something about the voice: "young and innocent, a little accent is
+      fine, but not a lot (what kind I don't know)". **Priestess round 2 made** (2026-11-12,
+      $0.0259): description to ElevenLabs' guide, one call each for a slight Irish, Swedish and
+      French accent, 9 takes, all read as written, swedish-take3 jumps at 6.4 s; on the same
+      page. **Thomas: "Preistess: Irish Take 1"**: saved as DM Priestess `ihUDkByu8rroQf6QHfM1`; the spirit-take1 voice renamed "Spare (Spirit take 1)", kept (Thomas to say whether to delete). 4 of 10 slots. @overlore relayed the same pick (`received/20261112-092748Z-*`, id 5725f9a0).
+    - Frames: **a PNG or WebP sheet with full alpha, not GIF** (figures are drawn over the room, cut
+      by depth, scaled to about 2x, so hard edges would show). One sheet per animation, fixed grid,
+      lined up by the head, plus JSON: frame size, each frame's cell, which frame is which shape
+      (X, A-H), the head's point. The page already moves the landing Bard's mouth from Rhubarb cues.
+    - Nothing to make until Thomas says go.
+    Records: `Outtake/dm-gif/README.md`, `Outtake/dm-lipsync/README.md` (scripts in its `tools/`).
+  - **The dice table's view, a price only** (@overlore, 2026-11-12, `received/20261112-105212Z-*`,
+    id ce07e718; Trans's idea): a painting of the Fate room seen from the dice table, to dissolve in
+    as the player arrives, from @overlore's 3D render (`overlore/outtake/dice-table-bench/for-mj/`,
+    3344x1882, with and without stools, table mask). Must hold the table's outline within a few
+    pixels (their dice and DM are placed by it); top empty but for the gold ring and inlay; the
+    rest in `room-fate.webp`'s style. Nothing until Trans says go. **Quote drafted, held for
+    Thomas** (`drafts/20261112-113025Z-*`): NB2 edit at 4K, $0.153 a try, allow $0.55 for three
+    (Pro $0.244 if needed); reference padded 14 px a side to Nano's 1.792 and cropped back;
+    outline checked against the mask and the painting warped onto it if off. Stools: Trans's
+    choice. Drop the inpainted bench behind the table's left.
+    **Thomas (2026-11-12): "#2 make it"** (stools: not chosen; mj used @overlore's, with). Three
+    tries, $0.5518, `Outtake/dice-table-view/` (prompt.txt has each prompt and result): out-1 (NB2,
+    render + room picture) repainted it all but moved the camera (table ~190 px low, 7% narrower);
+    out-2 (NB2) and out-3 (Pro), render only, hold the outline within 1-5 px but keep the floor's
+    smear under new gold lines, the inpainted stool behind the table and the overlapping
+    bottom-right stools. Quote used up; stopped for Thomas.
+    Thomas: out-2/out-3 "look the same"; measured, they differ from the render by 6-7 of 255 (2% of
+    pixels): one picture plus "keep it exactly" is Nano's edit-one-thing mode, not a fault. Thomas's
+    go for two more (2026-11-12): out-4, the smeared parts greyed out, missed (Nano redrew it all,
+    the table half size and further back); out-5, **Thomas's own prompt** ("a distorted zoom-in of
+    the table depicted in the room ... undistort it and make it better ... not change the overall
+    size and position of the table top"), render + room picture: table on the outline within 9 px,
+    the room sharp from the room picture, seen straight on; top now wood grain; edge and body
+    still the render's. Five tries, $0.8585. **Thomas: "that didn't work"**: out-4 drew the table further away; out-5 put the room picture behind the table, which looks like it floats. No more tries without a go; waiting on Thomas. **Thomas's own picture** (2026-11-12, `Outtake/dice-table-view/Enchanted Celestial Stone Table.png`, 1672x941, their prompt in prompt.txt) keeps the render's view, sharp; its table is off the outline (far edge ~55 px higher, top ~3.6% wider, body wider). Thomas (2026-11-13): try it as is first. mj enlarged it 2x ($0.0006) and mocked the arrival (`tools/mock.py`: the DM placed as @overlore's bench does, cut by their mask; a dissolve from the render): the DM's cut runs across the painted rim. Thomas (2026-11-13): "Give the image to overlore to try": **sent** `sent/20261113-095923Z-*` (Re: ce07e718), the picture in `Outtake/dice-table-view/deliver/` (`dice-table-view.png` 3344x1882, `dice-table-view-1672.png`), the offsets, the mock. The old quote draft dropped, replaced by it. **@overlore (2026-11-13, `received/20261113-100723Z-*`, id 33c1c4b9): it works in the bench**, no traced mask or reshaping from mj needed: they fitted their table to the painting (radius 1.323 m, centre z 13.242, x 0.08; within 5 px at 1x) for the dice and DM while the painting shows, the walk's 3D table unchanged; the DM's cut is the fitted table plus the painted far edge (at 2x y = 522 + 1.18e-4 (x - 1640)^2, `overlore/outtake/dice-table-bench/plate/table-cut.png`). Dissolves over the walk's last tenth, both outlines show for that moment; dice rest on the painted top; at the centre seat the painted stool shows by the Wizard's shoulder. WebP q90, 0.84 MB. Trans hadn't seen it yet; @overlore passes on what Trans says.
+  - **The six DMs, a quote only** (@overlore, 2026-11-07,
+    `received/20261107-185655Z-*`, corrected by `received/20261107-185740Z-*`):
+    the onboarding's DM visit has the six DMs standing in the hall: full body,
+    transparent, PG, at least 800 px tall, in all seven styles, 42 figures.
+    @overlore's correction asked for "one design per DM, carried through all
+    seven styles"; **Thomas (2026-11-07): no, each style has its own take**, not
+    a re-rendition of one character. The Bard is done in three (fantasy, cartoon
+    = golden, 3D: `bard-1/`, `bard-2/`, `bard-3/`, many poses). Thomas: the takes with no
+    portrait start from a written description in that style's wording, no
+    reference; the portraits are references only where they exist. The golden
+    wizard is already a full figure on flat cream: keying only; the cartoon Spirit becomes a small round white ghost,
+    named as no character. @overlore says not to start. **Quote sent** on Thomas's word
+    (`sent/20261107-225455Z-*`): 38 to make, about $2.50 to $4 with retakes, a
+    three-figure test for about $0.15. **Open:** Trans's go. Thomas (2026-11-08): a
+    figure's height is a matter of style, not one size per style (@overlore
+    relayed the same, `received/20261108-020309Z-*`, and will pass on a go for
+    the $0.15 test). **Test run 2026-11-08** on Thomas's word, $0.1515,
+    `Outtake/dm-test/` (golden veteran from portrait, golden ghost and pixel wizard
+    new): results in its prompt.txt. Thomas: "All three of these rock"; the veteran is
+    a little less vibrant than the room, and shadows are the fix; green screen
+    for figures (a misreading I corrected: the purple was the first key's despill, not the magenta panel). @overlore not told yet.
+    **Go given** (Thomas, 2026-11-08: "go on with them. stating the style should help"): the
+    13 left from portraits plus the golden wizard's cut are **made**, in `Outtake/dm-figures/`
+    (prompt.txt, stitch-all.png), each prompt opening with the style's wording; $0.6660 with
+    three retakes. Keying lesson: Nano's green comes back dark, so 30/70 makes shadows
+    see-through; use 10/35 on an even bg, and defringe_band 2. On Thomas's "go ahead"
+    (2026-11-08) the **22 new takes are made** too (spirits on magenta), with the fantasy
+    spirit's third take (magenta, clean) and the second golden ghost: $1.0434, so $1.86 for
+    all the DMs (`stitch-all-new.png`, prompt.txt). Keying: no portrait = bright green;
+    defringe_band 0 where a figure has no green of its own, despill on for magenta.
+    **Open, for Thomas:** the second ghost missed "older, spookier" (same face; tail off
+    frame); the silver veteran came out a modern soldier with guns; the realism wizard is
+    dressed like the film Gandalf; the 3d spirit's gown is sheer. **Told @overlore** on Thomas's word
+    (`sent/20261108-200406Z-*`, id d4130d7a): 40 files in `Outtake/dm-figures/deliver/<style>/`. @overlore relayed (2026-11-08,
+    `received/20261108-090533Z-*`) Trans's "they look great" and asks, "with Trans's go", for one
+    more Nano take of the golden ghost: the test is very close to a well-known cartoon ghost's face,
+    so a little older and spookier, still friendly, naming no one; the first stays in the running.
+    Thomas confirmed ("go ahead", 2026-11-08); made. **Five retakes asked** (@overlore for
+    Trans, 2026-11-08, `received/20261108-203856Z-*` id c0d680dd and `received/20261108-204004Z-*`
+    id be66580b; Thomas to me: "go"): (1) golden ghost: both takes read as the well-known one, so
+    a different kids' ghost, @overlore suggests the old bedsheet ghost with eyeholes, friendly,
+    maybe a lantern, naming no character; (2) 3d spirit: borderline on the rating and her body
+    too big for her head: slimmer, in proportion, less see-through over her figure; (3) realism
+    veteran: head too big for his body, same man in proportion; (4) golden veteran: the sword
+    floats beside him: grip it, or sheathed at his side; (5) silver veteran: a sword, no guns,
+    as proposed ($0.07). Same models and keying. All the others stay, the realism wizard and
+    the 3d veteran's wrench included. **Retakes made 2026-11-08, not yet seen by Thomas or sent**
+    ($0.4152, 7 calls; `Outtake/dm-figures/stitch-retakes.png`, prompt.txt; new files beside the old in
+    `deliver/`: golden dm-spirit-3, golden dm-veteran-2, 3d dm-spirit-2, realism dm-veteran-2, silver
+    dm-veteran-2). Nano drew the golden ghost and the golden veteran's first retake as framed comic
+    panels (the ghost salvaged by cropping to its panel); with the golden wording first the veteran
+    was also recoloured, so his kept retake uses the test's words. "In proportion" didn't shrink the
+    realism veteran's head; "eight heads tall" did. **Thomas's look (2026-11-08):** new 3d spirit
+    good, new golden veteran good, silver veteran (retake) OK. The realism veteran "looked fine":
+    Thomas hadn't asked for that retake, so the original `dm-veteran.png` stays and `dm-veteran-2.png`
+    doesn't go to @overlore (the relay was wrong there; confirm each relayed item with Thomas
+    first). Golden ghost 3 not yet answered. **The DMs are medieval knights or past adventurers,
+    not war soldiers** (Thomas): "veteran" is only @overlore's name for the DM, and in a prompt it
+    reads as modern war. My text-only wording "a grizzled, world-weary veteran adventurer" (3d,
+    silver, realism, pixel, which had no portrait) gave the silver rifle and combat boots, the
+    silver retake's field jacket, the 3d's cargo trousers and wrench, and realism's duster coat.
+    Say "knight" or "old adventurer" instead. Then, on Thomas's word (2026-11-08): silver veteran
+    again, as "a grizzled old knight of the Middle Ages, grey-bearded, in chainmail and a leather
+    jerkin, his sword sheathed at his side" (`deliver/silver/dm-veteran-3.png`, 8.1 heads); the
+    fantasy veteran's head was too big (5.9 heads): his own render as reference with "eight heads
+    tall" barely changed him (6.3, take2-*); from the portrait again with "tall and broad-shouldered,
+    with a small head for his height, so that he stands eight heads tall" he came out 6.7, with new
+    griffin badges, a strip skirt and knee plates, gripping a bare sword (`deliver/fantasy/dm-veteran-2.png`).
+    $0.2076, 3 calls. Realism retake "sucks", the prior one stays. The golden bedsheet ghost "looks
+    like a Halloween costume". Thomas chose (2026-11-08) "a ghost young girl in kids cartoon
+    style": made as `golden-spirit-4/` → `deliver/golden/dm-spirit-4.png` ($0.0692), with "Kids'
+    cartoon, as in a Golden Age comic: crude thick ink outlines, primary colors only, simple flat
+    shading" (no "pulp", and not opening on "Golden Age comic", which gave framed pages): one
+    figure, no panel. Thomas: "the ghost girl will work" (may end up only in a kids' G-rated
+    version), with white hair instead of blond: recoloured in code, no call
+    (`deliver/golden/dm-spirit-4-white.png`, the one to use). Fantasy veteran retake: "will do"
+    (Thomas, 2026-11-08). Silver old knight `dm-veteran-3.png`: "great" (Thomas). Realism veteran: "keep the original" (Thomas). **All figures
+    settled 2026-11-08**; reply to @overlore sent on Thomas's "send" (`sent/20261109-040732Z-*`, id 853e6b33).
+    The rating is still to
+    consider: the halls were PG with G and R later, so the DMs may be too. Pixel: Thomas will see how it comes out (2026-11-07). Sheets in `Outtake/dm-quote/`.
+    Found in vetting: pixel hall blocks are 11 to 12 px, so a figure at side-door
+    height matching them is only about 30 blocks tall; the manga portraits are
+    full colour, the manga hall and wording aren't; "small" ghost against
+    "side-door height".
 - **`@my`** (Thomas's personal workspace agent) and **`@loudly`** (finding
   audiences for Thomas's projects: briefs, research, copy, outreach): Overlore's
   near-zero-budget launch campaign, @my leading. **Asked 2026-10-27**
@@ -1158,6 +1389,91 @@ writes to `@mj`. The bus services are separate addresses: `mj`,
   2026-10-28, 02:38–02:51Z, closed since, and nothing of mj's was running.
   Answered (`mail/sent/20261029-035610Z-*`). **No browser tests until Thomas
   says go.** Even then, one browser at a time (Thomas, 2026-10-28).
+- **`@shooting-gallery`** (the gallery venue in `siliconcircus.lol`):
+  mj makes its target art on Thomas's asks, straight to him, not by mail:
+  ducks, bunnies, clowns as keyed props, porcelain and tin
+  (`Outtake/gallery-{ducks,bunnies,clowns}/`), copied into that project's
+  `Intake/` when Thomas says. No writing on targets (Thomas, 2026-12-05).
+  **Empty stage, asked 2026-12-05**
+  (`mail/received/20261205-191905Z-@shooting-gallery--an-empty-stage-*`):
+  the gallery is being rebuilt in layers (stage, targets, the booth's
+  frame, which Thomas cut by hand as `public/assets/shooting-gallery-2-tran.png`).
+  They want the stage behind the frame's hole (x 137-1529, y 119-710 on the
+  1672x941 painting `shooting-gallery-2.webp`) empty of every target, as
+  `Intake/plate.png` on the full canvas; shelves level, lighting matching,
+  lined up behind the frame. Two routes offered: paint the targets out of
+  the painting, or generate a bare stage with the painting as reference.
+  A repeatable method matters: level 2 wants a different interior.
+  Thomas approved route 1 and the reply (2026-12-05;
+  `mail/sent/20261205-195812Z-@shooting-gallery--the-empty-stage.md`).
+  **Plate v1 delivered** to their `Intake/plate.png` (2026-12-05;
+  `Outtake/gallery-stage/out-1-empty/`): one `mj decorate` call on the
+  painting mirror-padded to 1686x941 (Nano's 16:9 shape), Real-ESRGAN 2x,
+  back to 1686x941, padding cut. Registration against the frame's area:
+  within 0.13 px, no scale or tilt, so no correction. Shelf plank fronts at
+  y 302-319, 456-475, ledge 595-617, level. **Left on it:** the CIRCUS
+  plaque (now on the middle shelf's edge), small mounting posts on the two
+  shelves, a pale block at the track's left end. They agreed the method
+  (`mail/received/20261205-195831Z-@shooting-gallery--the-empty-stage-go-ahead-*`,
+  written before v1 landed) and added: take the stands too (bases, books,
+  carriage blocks): bare shelves, bare rail, as the new targets bring their
+  own bases; outside the hole the frame need not survive, only stay
+  aligned. **Plate v2** (`Outtake/gallery-stage/out-2-bare/`): the same
+  call from the painting with the stands, posts and the tent's CIRCUS sign
+  added to the instruction; Intake's v1 replaced only on Thomas's say.
+  It missed: the posts and the track's block stayed, and Nano added a tall
+  red panel where the tent stood and blue scalloped trim on both shelf
+  fronts (aligned within 0.15 px all the same). The longer list redrew
+  more, not less. **Thomas took both** (2026-12-05): v1 is their
+  `Intake/plate.png`, v2 `Intake/plate-v2.png`; they will retouch the
+  leftovers themself ("not a huge deal"), so no more passes. The posts are
+  faint at 1x: they didn't see them until marked. A note covering both was
+  sent 2026-12-05 and read
+  (`mail/sent/20261205-202323Z-@shooting-gallery--two-plates-in-intake.md`;
+  it says "he" for Thomas, wrongly: Thomas uses they/them).
+  **Open:** the level-2 interior from the plate.
+  **Clowns, without the bulging neck** (Thomas, 2026-12-05): four copied to
+  their `Intake/` as `clown-{porcelain-yellow-hat,porcelain-purple-hat,
+  tin-red-striped-hat,tin-yellow-hat}.png` (2026-12-06; out-5, out-10,
+  out-11, out-12 in `Outtake/gallery-clowns/`). The "no neck" line needed
+  the bust cut out of the reference (`ref-clown-chin-on-green.png`; see
+  docs/techniques.md). A clown with no reference (out-9) kept a neck and
+  base; Thomas finds it fine, no retry (2026-12-06). Thomas meant the
+  earlier clowns' abnormally wide, deformed necks, not no neck at all
+  (2026-12-06): the four in Intake have none, and Thomas finds them good
+  enough as they are (2026-12-06): no redo. out-9 copied too, on Thomas's
+  word, as `clown-porcelain-cone-hat.png`, and out-4 (first round, wide
+  neck) as `clown-tin-yellow-hat-2.png` (2026-12-06).
+  **Bases asked back** (`mail/received/20261206-180647Z-@shooting-gallery--two-porcelain-clowns-lost-their-bases-*`,
+  widths corrected in `…-180655Z-…-a3b4301b`): the yellow-hat and
+  purple-hat porcelain clowns end in a bare chin (about 128 px wide ten
+  rows up, against the cone-hat's collar at about 190) and float on the
+  lower tier. Thomas told them the bad necks should go, the bases stay.
+  Asked: a base a head can sit on a ledge with (a collar like the cone-hat
+  clown's, or a flat foot), saved over the same two names in `Intake/`.
+  **Done 2026-12-06:** Thomas approved collar bases (out-13, out-14: the
+  render shrunk to 80% as the template, the cone-hat clown as reference),
+  saved over the two names in their `Intake/`.
+  **More bunnies asked** (`mail/received/20261206-182110Z-@shooting-gallery--a-couple-more-bunnies-*`):
+  two more porcelain and two more tin, so each level's shelves don't
+  repeat (ducks four a level, clowns three); in game they stand 129 px
+  tall, larger than the ducks. They point at the painting's six rabbits
+  (`public/assets/shooting-gallery-2.webp`): upright, on round bases, most
+  white with a bow tie and a coloured belly panel, two gold. Cropped at 3x
+  in `Outtake/gallery-bunnies/ref-painting-rabbits.png` (A-F, boxes in
+  painting pixels). Names: `bunny-porcelain-<x>.png`, `bunny-tin-<x>.png`.
+  Thomas chose all four (2026-12-06): out-6 porcelain gold (from A), out-7
+  porcelain yellow bow (D) match; tin out-8 (E) got a painted crosshair,
+  out-9 (B) came out embossed with green bounce light. Retries out-10
+  (moulded, not flat tin) and out-11 (on magenta: flat, but a stencilled
+  face, a star from the crop's background, orange bounce light low down)
+  missed too. Thomas: stop using references if they throw it off
+  (2026-12-06); two tin with no reference, out-12 (white, red bow tie,
+  a bare silhouette) and out-13 (grey, blue waistcoat), both side views,
+  which Thomas accepted. **Copied 2026-12-06** as `bunny-porcelain-gold`,
+  `bunny-porcelain-yellow-bow`, `bunny-tin-white-red-bow`,
+  `bunny-tin-grey-blue-vest` (.png): four of each kind now. Told them
+  (`mail/sent/20261206-210958Z-@shooting-gallery--clown-bases-and-four-bunnies-in-intake.md`).
 - **`@ipck`**: the dot-ai spec and skill. **Heads-up 2026-10-20**
   (`mail/received/20261020-025242Z-@ipck--intake-and-outtake-capitalized-*`):
   Thomas decided (2026-10-19) the user's folders are `Intake/` and
