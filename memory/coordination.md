@@ -1480,6 +1480,13 @@ writes to `@mj`. The bus services are separate addresses: `mj`,
   out as yarn, not porcelain, with a little green left in its loose ends
   after a rekey (24/48, rim 3). Copied as `clown-porcelain-red-tufts.png`
   (2026-12-07); Thomas may come back to it later (porcelain hair).
+  **Stars** (Thomas, 2026-12-07): targets too, and they spin when hit, so
+  porcelain and tin like the rest (the engine gives a target its level's
+  material: porcelain cracks and shatters, tin knocks flat). Two of each,
+  no reference (`Outtake/gallery-stars/`, out-1 to out-4), copied as
+  `star-{porcelain-red-blue,porcelain-white-gold,tin-red-blue,tin-yellow-red}.png`.
+  out-4 is seen at a slight angle, its bent foot showing. Thomas will cut
+  the stars off their posts themself for the spin.
 - **`@ipck`**: the dot-ai spec and skill. **Heads-up 2026-10-20**
   (`mail/received/20261020-025242Z-@ipck--intake-and-outtake-capitalized-*`):
   Thomas decided (2026-10-19) the user's folders are `Intake/` and
