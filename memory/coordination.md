@@ -1474,6 +1474,12 @@ writes to `@mj`. The bus services are separate addresses: `mj`,
   `bunny-porcelain-yellow-bow`, `bunny-tin-white-red-bow`,
   `bunny-tin-grey-blue-vest` (.png): four of each kind now. Told them
   (`mail/sent/20261206-210958Z-@shooting-gallery--clown-bases-and-four-bunnies-in-intake.md`).
+  **A seventh clown** (Thomas, 2026-12-06: "more akin to" a famous TV
+  clown, not named in the prompt): out-15, no reference, bald white dome,
+  red tufts, red nose and smile, short neck on a round base. The hair came
+  out as yarn, not porcelain, with a little green left in its loose ends
+  after a rekey (24/48, rim 3). Copied as `clown-porcelain-red-tufts.png`
+  (2026-12-07); Thomas may come back to it later (porcelain hair).
 - **`@ipck`**: the dot-ai spec and skill. **Heads-up 2026-10-20**
   (`mail/received/20261020-025242Z-@ipck--intake-and-outtake-capitalized-*`):
   Thomas decided (2026-10-19) the user's folders are `Intake/` and
