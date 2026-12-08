@@ -1487,6 +1487,10 @@ writes to `@mj`. The bus services are separate addresses: `mj`,
   `star-{porcelain-red-blue,porcelain-white-gold,tin-red-blue,tin-yellow-red}.png`.
   out-4 is seen at a slight angle, its bent foot showing. Thomas will cut
   the stars off their posts themself for the spin.
+  **A balloon** (Thomas, 2026-12-08: grey, to colour in code, no string):
+  `Outtake/gallery-balloons/out-1-grey/`; the shadow Nano drew under it
+  dropped (only the largest piece kept) and every pixel made pure grey
+  (body median 169), copied as `balloon-grey.png`.
 - **`@ipck`**: the dot-ai spec and skill. **Heads-up 2026-10-20**
   (`mail/received/20261020-025242Z-@ipck--intake-and-outtake-capitalized-*`):
   Thomas decided (2026-10-19) the user's folders are `Intake/` and
