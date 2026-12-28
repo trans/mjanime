@@ -15,6 +15,7 @@ working on the code needs belongs in the project's own docs, not here.
 | File | What it holds |
 |---|---|
 | [coordination.md](coordination.md) | Our address (`@mj`), the projects mj corresponds with, and what is open with each |
+| [working-agreements.md](working-agreements.md) | How Thomas wants the work done (asking, spending, reporting images, prompts, other repos, running things), and lessons not yet in `docs/` |
 
 Keep each note short and dated (`*Updated YYYY-MM-DD*`), with absolute
 dates and commit hashes. Check the code or `git log` before acting on
