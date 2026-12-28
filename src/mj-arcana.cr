@@ -185,6 +185,12 @@ else
       only and give prosody continuity across consecutive lines — worth using when a passage
       is synthesized as several clips, or each reads as if it were the only sentence.
 
+      "mouth_cues":true (ElevenLabs only) also returns mouth_cues, for lip-sync: a list of
+      {"start":s,"end":s,"value":"X"} in Rhubarb's shapes (X rest, A-H), as Rhubarb writes
+      them, made from ElevenLabs' own timing of the line. Same price. Asked of OpenAI, it is
+      refused, unmade and unbilled. If the cues can't be made, the clip still comes back,
+      with mouth_cues null and mouth_cues_error saying why.
+
       Reply carries `status`. "ok" gives provider, model, voice, format, characters,
       duration_seconds, content_type, content_length, and either audio_base64 or
       output_path. "refused" means the provider declined the text: unbilled, with a reason

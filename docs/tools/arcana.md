@@ -523,6 +523,20 @@ Never substitute one provider's default for another's.
 Audio comes back in memory — arcana-ai's `synthesize(req)` overload (since 0.3.0) returns
 `result.audio`, so there is no temp-file round-trip for delivery.
 
+**`mouth_cues: true`** (ElevenLabs only) adds `mouth_cues` to the reply: a list of
+`{"start","end","value"}` in Rhubarb's shapes (X rest, A-H), as Rhubarb writes them, for lip-sync.
+The request goes to `/with-timestamps` instead (`TimedElevenLabs`, a subclass of arcana-ai's
+provider), which returns the same audio with each character's start and end, at the same price
+(ElevenLabs reports the characters billed in the same `character-cost` header). `MouthCues` turns
+that timing into shapes: each word through espeak-ng to its sounds, one shape per sound by a short
+table, spread over the word with vowels held 1.6 times as long, rest in gaps of 0.15 s or more; an
+audio tag (`[laughs]`) is a gap. It is the method Thomas chose by eye on 2026-11-10, over Rhubarb
+with the script, Rhubarb two frames early, and Rhubarb's own rules on ElevenLabs' times (outtake
+`dm-lipsync/README.md`); the spec checks the port against the original script on that take. Needs
+`espeak-ng` on the host. Asked of OpenAI, `mouth_cues` is refused before anything is made. If the
+cues can't be made (no timing came back, espeak-ng missing), the clip still comes back, with
+`mouth_cues` null and `mouth_cues_error`.
+
 ### Queueing: a lane per limit
 
 ElevenLabs refuses a request over the plan's limit at once (429 `concurrent_limit_exceeded`)

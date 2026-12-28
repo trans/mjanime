@@ -9,6 +9,8 @@ require "./output_path"
 require "./voice_lanes"
 require "./limits"
 require "./callers"
+require "./mouth_cues"
+require "./timed_elevenlabs"
 
 module MJ
   module Arcana
@@ -39,7 +41,8 @@ module MJ
           "previous_text":{"type":"string","description":"Preceding line, for prosody continuity. ElevenLabs only, and not eleven_v3, which refuses it with a 400."},
           "next_text":{"type":"string","description":"Following line, for prosody continuity. ElevenLabs only."},
           "output_path":{"type":"string","description":"Write the audio here instead of returning base64: a new file inside ~/.local/share/mj/out (a bare name goes there). Never overwrites."},
-          "wait_seconds":{"type":"number","description":"How long you will wait for the answer, default 120. A line still queued when less than 3 s of it is left comes back expired, unmade and unbilled."}
+          "wait_seconds":{"type":"number","description":"How long you will wait for the answer, default 120. A line still queued when less than 3 s of it is left comes back expired, unmade and unbilled."},
+          "mouth_cues":{"type":"boolean","description":"ElevenLabs only: also return mouth_cues, the mouth shapes for lip-sync (Rhubarb's X, A-H, each with start and end in seconds), worked out from ElevenLabs' own timing of the line. Same price."}
         }
       }>)
 
@@ -341,6 +344,27 @@ module MJ
         h
       end
 
+      MOUTH_CUES_BASIS = "ElevenLabs' timing of each word, its sounds from espeak-ng, " \
+                         "one shape per sound, vowels held longer, rest (X) in gaps of 0.15 s or more"
+
+      # The clip is made and billed by now, so a failure here never loses it: the reply
+      # carries the audio, `mouth_cues` null, and why.
+      def self.add_mouth_cues(h : Hash(String, JSON::Any), alignment : TimedElevenLabs::Alignment?,
+                              seconds : Float64?) : Nil
+        unless alignment
+          h["mouth_cues"] = JSON::Any.new(nil)
+          h["mouth_cues_error"] = JSON::Any.new("ElevenLabs sent no timing with this clip")
+          return
+        end
+        cues = MouthCues.from_alignment(alignment.characters, alignment.starts, alignment.ends,
+          clip_end: seconds)
+        h["mouth_cues"] = JSON.parse(cues.to_json)
+        h["mouth_cues_basis"] = JSON::Any.new(MOUTH_CUES_BASIS)
+      rescue ex : MouthCues::Error
+        h["mouth_cues"] = JSON::Any.new(nil)
+        h["mouth_cues_error"] = JSON::Any.new(ex.message || "mouth cues failed")
+      end
+
       # arcana-ai prices what the provider reports billing, at the published per-model
       # rate, so this is exact when priced: ElevenLabs' characters (its `character-cost`
       # header), and OpenAI's input and audio tokens (the event stream's last event, on
@@ -382,6 +406,12 @@ module MJ
         provider = data["provider"]?.try(&.as_s?) || "openai"
         format = data["format"]?.try(&.as_s?) || "opus"
         Limits.text!(data, "text", "instructions", "previous_text", "next_text")
+        # Mouth cues come from ElevenLabs' timing of the line; OpenAI gives none. Refused
+        # before anything is made, so unbilled.
+        want_cues = data["mouth_cues"]?.try(&.as_bool?) || false
+        if want_cues && provider != "elevenlabs"
+          raise "mouth_cues needs provider elevenlabs: #{provider} gives no timing to make them from. Nothing was billed."
+        end
         due = deadline(data, sent_at, SPEAK_WAIT)
         if late = expired(provider, sent_at, due)
           return late
@@ -396,14 +426,16 @@ module MJ
             key = ENV["ELEVENLABS_API_KEY"]? || raise "ELEVENLABS_API_KEY is not set on this host"
             m = data["model"]?.try(&.as_s?)
             v = data["voice"]?.try(&.as_s?)
+            # With mouth cues, the same call to the endpoint that also gives the timing
+            el = want_cues ? TimedElevenLabs : ::Arcana::AI::TTS::ElevenLabs
             if m && v
-              ::Arcana::AI::TTS::ElevenLabs.new(api_key: key, model: m, voice_id: v)
+              el.new(api_key: key, model: m, voice_id: v)
             elsif m
-              ::Arcana::AI::TTS::ElevenLabs.new(api_key: key, model: m)
+              el.new(api_key: key, model: m)
             elsif v
-              ::Arcana::AI::TTS::ElevenLabs.new(api_key: key, voice_id: v)
+              el.new(api_key: key, voice_id: v)
             else
-              ::Arcana::AI::TTS::ElevenLabs.new(api_key: key)
+              el.new(api_key: key)
             end
           else
             raise "unknown provider #{provider.inspect} — expected openai or elevenlabs"
@@ -442,9 +474,12 @@ module MJ
           # confined and never over an existing one, not by arcana-ai. ffprobe measures
           # duration straight off the bytes through a pipe.
           result = with_room(due) { tts.synthesize(req) }
-          h = ok_result(provider, result, effective_voice, format, text,
-            TtsRates.duration(result.audio, format))
+          seconds = TtsRates.duration(result.audio, format)
+          h = ok_result(provider, result, effective_voice, format, text, seconds)
           Spend.record("speak", result.model, h["usd"].as_f?, provider: provider)
+          if want_cues
+            add_mouth_cues(h, tts.as?(TimedElevenLabs).try(&.alignment), seconds)
+          end
           if target
             OutputPath.write(target, result.audio)
             h["output_path"] = JSON::Any.new(target)
