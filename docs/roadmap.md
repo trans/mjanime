@@ -89,7 +89,7 @@ These are corrections the user has given — treat them as standing rules.
 - **Experiment file naming:** `ref-*` (sent to the AI), `out-*` (raw AI output), `stitch-*`
   (composited locally), plus a `prompt.txt`. Always state the prompt used. Don't pre-align images
   you're about to hand the model.
-- **Ports:** assign via `~/Projects/cyclops/bin/cyclops-port <name>` (crc32-stable) — mj is **21683**,
+- **Ports:** assign via `~/.local/bin/cyclops-port <name>` (crc32-stable) — mj is **21683**,
   never a shared 4444.
 
 ---
