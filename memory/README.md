@@ -14,6 +14,7 @@ working on the code needs belongs in the project's own docs, not here.
 
 | File | What it holds |
 |---|---|
+| [handoff.md](handoff.md) | Start here: where mj stood when work paused on 2026-12-29, what waits on Thomas, and what a new runtime has to set up |
 | [coordination.md](coordination.md) | Our address (`@mj`), the projects mj corresponds with, and what is open with each |
 | [working-agreements.md](working-agreements.md) | How Thomas wants the work done (asking, spending, reporting images, prompts, other repos, running things), and lessons not yet in `docs/` |
 
